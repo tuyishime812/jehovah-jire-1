@@ -18,7 +18,7 @@ export const staffService = {
 
   getAllStaff: async () => {
     if (!supabase) return [];
-    const { data, error } = await supabase.from('staff').select('*').order('order');
+    const { data, error } = await supabase.from('staff').select('*').order('sort_order');
     if (error) return [];
     return data || [];
   },
@@ -73,7 +73,7 @@ export const programsService = {
 
   getAllPrograms: async (activeOnly = false) => {
     if (!supabase) return [];
-    let query = supabase.from('programs').select('*').order('order');
+    let query = supabase.from('programs').select('*').order('sort_order');
     if (activeOnly) query = query.eq('is_active', true);
     const { data, error } = await query;
     if (error) return [];
@@ -144,5 +144,60 @@ export const donationsService = {
     const { data, error } = await supabase.from('donations').insert({ ...donationData, status: 'pending', created_at: now }).select().single();
     if (error) throw error;
     return data;
+  }
+};
+
+export const videosService = {
+  subscribeToVideos: (callback) => {
+    if (!supabase) {
+      callback([]);
+      return () => {};
+    }
+    const channel = supabase
+      .channel('videos')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'videos' }, () => {
+        videosService.getAllVideos().then(callback).catch(() => callback([]));
+      })
+      .subscribe();
+    videosService.getAllVideos().then(callback).catch(() => callback([]));
+    return () => supabase.removeChannel(channel);
+  },
+
+  getAllVideos: async () => {
+    if (!supabase) return [];
+    const { data, error } = await supabase.from('videos').select('*').order('sort_order');
+    if (error) return [];
+    return data || [];
+  },
+
+  addVideo: async (videoData) => {
+    if (!supabase) {
+      alert('Supabase not configured. Check src/supabase.js');
+      return null;
+    }
+    const now = new Date().toISOString();
+    const { data, error } = await supabase.from('videos').insert({ ...videoData, created_at: now, updated_at: now }).select().single();
+    if (error) throw error;
+    return data;
+  },
+
+  updateVideo: async (id, videoData) => {
+    if (!supabase) {
+      alert('Supabase not configured. Check src/supabase.js');
+      return null;
+    }
+    const { data, error } = await supabase.from('videos').update({ ...videoData, updated_at: new Date().toISOString() }).eq('id', id).select().single();
+    if (error) throw error;
+    return data;
+  },
+
+  deleteVideo: async (id) => {
+    if (!supabase) {
+      alert('Supabase not configured. Check src/supabase.js');
+      return false;
+    }
+    const { error } = await supabase.from('videos').delete().eq('id', id);
+    if (error) throw error;
+    return true;
   }
 };

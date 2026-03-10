@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS staff (
     phone VARCHAR(50),
     bio TEXT,
     image_url TEXT,
-    order INTEGER DEFAULT 0,
+    sort_order INTEGER DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW()),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW())
 );
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS programs (
     description TEXT NOT NULL,
     icon VARCHAR(50),
     image_url TEXT,
-    order INTEGER DEFAULT 0,
+    sort_order INTEGER DEFAULT 0,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW()),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW())
@@ -46,15 +46,33 @@ CREATE TABLE IF NOT EXISTS donations (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW())
 );
 
+-- Videos table
+CREATE TABLE IF NOT EXISTS videos (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    video_url TEXT NOT NULL,
+    thumbnail_url TEXT,
+    category VARCHAR(50),
+    duration VARCHAR(10),
+    sort_order INTEGER DEFAULT 0,
+    is_featured BOOLEAN DEFAULT FALSE,
+    views INTEGER DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW()),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW())
+);
+
 -- =============================================
 -- 2. CREATE INDEXES FOR BETTER PERFORMANCE
 -- =============================================
 
-CREATE INDEX IF NOT EXISTS idx_staff_order ON staff(order);
-CREATE INDEX IF NOT EXISTS idx_programs_order ON programs(order);
+CREATE INDEX IF NOT EXISTS idx_staff_order ON staff(sort_order);
+CREATE INDEX IF NOT EXISTS idx_programs_order ON programs(sort_order);
 CREATE INDEX IF NOT EXISTS idx_programs_is_active ON programs(is_active);
 CREATE INDEX IF NOT EXISTS idx_donations_created_at ON donations(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_donations_status ON donations(status);
+CREATE INDEX IF NOT EXISTS idx_videos_order ON videos(sort_order);
+CREATE INDEX IF NOT EXISTS idx_videos_is_featured ON videos(is_featured);
 
 -- =============================================
 -- 3. ENABLE ROW LEVEL SECURITY (RLS)
@@ -64,6 +82,7 @@ CREATE INDEX IF NOT EXISTS idx_donations_status ON donations(status);
 ALTER TABLE staff ENABLE ROW LEVEL SECURITY;
 ALTER TABLE programs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE donations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE videos ENABLE ROW LEVEL SECURITY;
 
 -- =============================================
 -- 4. CREATE POLICIES
@@ -99,9 +118,21 @@ CREATE POLICY "Allow public to create donations"
     ON donations FOR INSERT
     WITH CHECK (true);
 
--- Allow authenticated users to read and update donations
+-- Allow authenticated users to manage donations
 CREATE POLICY "Allow authenticated users to manage donations"
     ON donations FOR ALL
+    USING (auth.role() = 'authenticated')
+    WITH CHECK (auth.role() = 'authenticated');
+
+-- Videos Policies
+-- Allow anyone to read videos
+CREATE POLICY "Allow public read access to videos"
+    ON videos FOR SELECT
+    USING (true);
+
+-- Allow authenticated users to manage videos
+CREATE POLICY "Allow authenticated users to manage videos"
+    ON videos FOR ALL
     USING (auth.role() = 'authenticated')
     WITH CHECK (auth.role() = 'authenticated');
 
@@ -110,14 +141,14 @@ CREATE POLICY "Allow authenticated users to manage donations"
 -- =============================================
 
 -- Sample Staff Data
-INSERT INTO staff (name, position, email, phone, bio, image_url, order) VALUES
+INSERT INTO staff (name, position, email, phone, bio, image_url, sort_order) VALUES
 ('John Banda', 'Coordinator', 'john@jehovahjire.org', '+265 123 456 789', 'Dedicated servant of God with over 10 years of ministry experience.', 'img/photos/coordinator.png', 1),
 ('Mary Phiri', 'Vice Coordinator', 'mary@jehovahjire.org', '+265 234 567 890', 'Passionate about serving widows and orphans in our community.', 'img/photos/vice _president.jpeg', 2),
 ('Grace Mwale', 'Secretary', 'grace@jehovahjire.org', '+265 345 678 901', 'Ensures smooth communication and documentation for the ministry.', 'img/photos/secre.jpeg', 3),
 ('Peter Kachale', 'Treasurer', 'peter@jehovahjire.org', '+265 456 789 012', 'Manages ministry finances with integrity and transparency.', 'img/photos/tressure.jpeg', 4);
 
 -- Sample Programs Data
-INSERT INTO programs (title, description, icon, image_url, order, is_active) VALUES
+INSERT INTO programs (title, description, icon, image_url, sort_order, is_active) VALUES
 ('Housing Support', 'Providing safe, stable housing solutions for widows and orphans, ensuring they have a secure foundation to rebuild their lives.', 'FaHome', 'img/photos/1768200744111.jpg', 1, true),
 ('Food Distribution', 'Implementing sustainable food programs that provide nutritious meals to families facing hunger and poverty.', 'FaUtensils', 'img/photos/1768200744123.jpg', 2, true),
 ('Education Support', 'Creating pathways to education through scholarships, school supplies, and learning resources.', 'FaBook', 'img/photos/1768200744137.jpg', 3, true),
@@ -146,6 +177,11 @@ CREATE TRIGGER update_staff_updated_at
 
 CREATE TRIGGER update_programs_updated_at
     BEFORE UPDATE ON programs
+    FOR EACH ROW
+    EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_videos_updated_at
+    BEFORE UPDATE ON videos
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
 

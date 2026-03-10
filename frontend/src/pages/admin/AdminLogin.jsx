@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
-import { FaUserShield, FaLock, FaEnvelope, FaArrowRight, FaHeart } from 'react-icons/fa';
+import { useState, useEffect } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { FaUserShield, FaLock, FaEnvelope, FaArrowRight, FaHeart, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { authService } from '../../authService';
+import supabase from '../../supabase';
 import './AdminLogin.css';
 
 const AdminLogin = () => {
@@ -9,27 +11,55 @@ const AdminLogin = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  // Check if already authenticated on mount
+  useEffect(() => {
+    const checkAuth = async () => {
+      let isAuthenticated = false;
+      
+      if (supabase) {
+        isAuthenticated = await authService.isAuthenticated();
+      } else {
+        isAuthenticated = !!localStorage.getItem('demoAdmin');
+      }
+      
+      if (isAuthenticated) {
+        navigate('/admin/dashboard', { replace: true });
+      }
+    };
+    
+    checkAuth();
+  }, [navigate]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    setTimeout(() => {
-      if (email === 'admin@jehovahjireh.org' && password === 'admin123') {
-        localStorage.setItem('adminToken', 'demo-token-' + Date.now());
-        localStorage.setItem('adminEmail', email);
-        window.location.href = '/admin/dashboard';
-      } else {
-        setError('Invalid credentials. Try: admin@jehovahjireh.org / admin123');
-        setLoading(false);
-      }
-    }, 500);
-  };
+    if (!supabase) {
+      // Demo mode when Supabase is not configured
+      setTimeout(() => {
+        if (email === 'admin@jehovahjireh.org' && password === 'admin123') {
+          localStorage.setItem('demoAdmin', 'true');
+          localStorage.setItem('adminEmail', email);
+          navigate('/admin/dashboard', { replace: true });
+        } else {
+          setError('Invalid credentials. Try: admin@jehovahjireh.org / admin123');
+          setLoading(false);
+        }
+      }, 500);
+      return;
+    }
 
-  if (localStorage.getItem('adminToken')) {
-    return <Navigate to="/admin/dashboard" replace />;
-  }
+    try {
+      await authService.signIn(email, password);
+      navigate('/admin/dashboard', { replace: true });
+    } catch (err) {
+      setError(err.message || 'Invalid credentials. Please try again.');
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="admin-login-page">
@@ -86,12 +116,12 @@ const AdminLogin = () => {
                   placeholder="Enter password" 
                   required 
                 />
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className="toggle-password"
                   onClick={() => setShowPassword(!showPassword)}
                 >
-                  {showPassword ? '👁' : '👁‍🗨'}
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
               </div>
             </div>
@@ -110,9 +140,13 @@ const AdminLogin = () => {
             </button>
 
             <div className="demo-credentials">
-              <p><strong>Demo Credentials:</strong></p>
-              <p>Email: admin@jehovahjireh.org</p>
-              <p>Password: admin123</p>
+              {!supabase ? (
+                <>
+                  <p><strong>Demo Credentials:</strong></p>
+                  <p>Email: admin@jehovahjireh.org</p>
+                  <p>Password: admin123</p>
+                </>
+              ) : null}
             </div>
           </form>
 

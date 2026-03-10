@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FaBars, FaTimes, FaHome, FaInfoCircle, FaHandsHelping, FaHeart, FaPhone, FaUserShield, FaDonate, FaPlay } from 'react-icons/fa';
+import { FaBars, FaTimes, FaHome, FaInfoCircle, FaHandsHelping, FaHeart, FaPhone, FaPlay } from 'react-icons/fa';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -33,7 +33,7 @@ const Navbar = () => {
             <span className="logo-subtitle">MINISTRY</span>
           </div>
         </Link>
-        
+
         <div className={`nav-links ${isMobileOpen ? 'active' : ''}`}>
           {navLinks.map((link) => (
             <Link
@@ -49,25 +49,11 @@ const Navbar = () => {
         </div>
 
         <div className="nav-actions">
-          <Link to="/admin" className="btn btn-sm btn-outline admin-btn">
-            <FaUserShield />
-            <span>Admin</span>
-          </Link>
           <button className="mobile-btn" onClick={() => setIsMobileOpen(!isMobileOpen)}>
             {isMobileOpen ? <FaTimes /> : <FaBars />}
           </button>
         </div>
       </div>
-
-      {/* Mobile Menu Admin Link */}
-      {isMobileOpen && (
-        <div className="mobile-admin-link">
-          <Link to="/admin" className="btn btn-sm btn-outline admin-btn" onClick={() => setIsMobileOpen(false)}>
-            <FaUserShield />
-            <span>Admin</span>
-          </Link>
-        </div>
-      )}
     </nav>
   );
 };

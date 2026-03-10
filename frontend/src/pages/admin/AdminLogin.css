@@ -263,6 +263,53 @@
   font-size: 0.8rem;
 }
 
+/* Protected Route Loading */
+.protected-route-loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient-blue);
+  color: var(--white);
+  gap: 1.5rem;
+}
+
+.protected-route-loading p {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Demo Credentials Box */
+.demo-credentials {
+  background: rgba(201, 162, 39, 0.1);
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.demo-credentials p {
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+  color: var(--dark-gray);
+  line-height: 1.6;
+}
+
+.demo-credentials a {
+  color: var(--primary-gold);
+  text-decoration: underline;
+}
+
+.demo-credentials code {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  color: var(--primary-gold);
+}
+
 @media (max-width: 480px) {
   .login-card form {
     padding: 2rem 1.5rem;

@@ -96,11 +96,6 @@
   gap: 1rem;
 }
 
-.admin-btn {
-  display: flex;
-  gap: 0.5rem;
-}
-
 .mobile-btn {
   display: none;
   background: transparent;
@@ -144,26 +139,6 @@
     font-size: 1rem;
   }
 
-  .nav-actions .admin-btn {
-    display: none;
-  }
-
-  .mobile-admin-link {
-    position: absolute;
-    bottom: 2rem;
-    left: 1.5rem;
-    right: 1.5rem;
-  }
-
-  .nav-links .admin-btn {
-    display: flex;
-    width: 100%;
-    justify-content: center;
-    background: var(--gradient-gold);
-    border: none;
-    padding: 1rem;
-    font-size: 1rem;
-  }
 }
 
 @media (max-width: 480px) {

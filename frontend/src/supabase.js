@@ -1,16 +1,19 @@
 import { createClient } from '@supabase/supabase-js';
 
-// TODO: Replace with your actual Supabase credentials
-// Get from: https://app.supabase.com > Project Settings > API
-const supabaseUrl = "https://your-project-id.supabase.co";
-const supabaseAnonKey = "your-anon-key";
+// Supabase credentials from environment variables
+// Create a .env file in the frontend directory with:
+// VITE_SUPABASE_URL=https://your-project-id.supabase.co
+// VITE_SUPABASE_ANON_KEY=your-anon-key-here
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
-const isPlaceholder = supabaseUrl.includes('your-project-id') || supabaseAnonKey === 'your-anon-key';
+const isConfigured = supabaseUrl && supabaseAnonKey && !supabaseUrl.includes('your-project-id');
 
-if (isPlaceholder) {
-  console.warn('⚠️ Supabase not configured. Update src/supabase.js with your credentials.');
+if (!isConfigured) {
+  console.warn('⚠️ Supabase not configured. Create a .env file in frontend/ directory with your credentials.');
+  console.warn('Copy .env.example to .env and update with your Supabase project details.');
 }
 
-const supabase = isPlaceholder ? null : createClient(supabaseUrl, supabaseAnonKey);
+const supabase = isConfigured ? createClient(supabaseUrl, supabaseAnonKey) : null;
 
 export default supabase;
